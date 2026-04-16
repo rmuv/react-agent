@@ -4,12 +4,12 @@ from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 
 load_dotenv()
-from langchain.agents import create_agent
-from langchain.tools import tool
 from langchain_core.messages import HumanMessage
 from langchain_openai import ChatOpenAI
 from langchain_tavily import TavilySearch
+from langgraph.prebuilt import create_react_agent
 from langsmith import traceable
+
 
 class Source(BaseModel):
     """
@@ -39,16 +39,19 @@ class AgentResponse(BaseModel):
 
 llm = ChatOpenAI(model="gpt-5")
 tools = [TavilySearch()]
-agent = create_agent(model=llm, tools=tools, response_format=AgentResponse)
+agent = create_react_agent(model=llm, tools=tools, response_format=AgentResponse)
+
 
 @traceable
 def main():
     print("Hello from langchain-course!")
     result = agent.invoke(
         {
-            "messages": HumanMessage(
-                content="Whats the current weather in New York and provide sources for the information?"
-            )
+            "messages": [
+                HumanMessage(
+                    content="Whats the current weather in New York and provide sources for the information?"
+                )
+            ]
         }
     )
     print(result)
